@@ -22,7 +22,7 @@ inputs:
 runs:
   using: 'composite'
   steps:
-    - name: Mask the input token
+    - name: Mask and validate the input token
       shell: bash
       env:
         TOKEN: ${{ inputs.token }}
@@ -35,6 +35,11 @@ runs:
         MASK_VALUE="${MASK_VALUE//$'\r'/%0D}"
         MASK_VALUE="${MASK_VALUE//$'\n'/%0A}"
         echo "::add-mask::${MASK_VALUE}"
+
+        if [[ "${TOKEN}" == *$'\n'* || "${TOKEN}" == *$'\r'* ]]; then
+          echo "::error::token must not contain carriage returns or newlines"
+          exit 1
+        fi
 
     - name: Setup Python 3
       uses: actions/setup-python@v7
@@ -72,10 +77,6 @@ runs:
       env:
         TOKEN: ${{ inputs.token }}
       run: |
-        if [[ "${TOKEN}" == *$'\n'* || "${TOKEN}" == *$'\r'* ]]; then
-          echo "::error::token must not contain carriage returns or newlines"
-          exit 1
-        fi
         echo "LINODE_CLI_TOKEN=${TOKEN}" >> "${GITHUB_ENV}"
 
     - name: Validate the CLI is installed

@@ -14,6 +14,34 @@ jobs:
       - name: Run an authenticated command
         run: linode-cli linodes ls > /dev/null
 
+  test-invalid-token:
+    runs-on: ubuntu-latest
+    name: Reject multiline tokens before installation
+    steps:
+      - uses: actions/checkout@v7
+      - name: Record any attempt to install the CLI
+        run: |
+          mkdir "$RUNNER_TEMP/bin"
+          cat > "$RUNNER_TEMP/bin/pip3" <<'EOF'
+          #!/bin/bash
+          touch "$RUNNER_TEMP/pip-called"
+          EOF
+          chmod +x "$RUNNER_TEMP/bin/pip3"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - uses: ./
+        id: install
+        continue-on-error: true
+        with:
+          setup-python: false
+          token: "invalid\nvalue"
+      - name: Verify rejection before pip ran
+        shell: bash
+        env:
+          OUTCOME: ${{ steps.install.outcome }}
+        run: |
+          [[ "$OUTCOME" == "failure" ]]
+          [[ ! -e "$RUNNER_TEMP/pip-called" ]]
+
   test-notoken:
     runs-on: ubuntu-latest
     name: Test the action without a setup token
