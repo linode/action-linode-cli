@@ -8,7 +8,7 @@ This GitHub Action is designed to run on Ubuntu-based runners and may not functi
 
 ## Arguments
 
-This GitHub Action exposes the following arguments:
+The boolean inputs `setup-python`, `optional-deps`, and `upgrade` accept `true` and `false` in any letter case.
 
 | Name            | Required | Default | Description                                                                                                                                                                       |
 |-----------------|----------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|

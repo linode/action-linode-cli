@@ -82,6 +82,30 @@ jobs:
       - name: Run an authenticated command
         run: linode-cli linodes ls > /dev/null
 
+  test-boolean-inputs:
+    runs-on: ubuntu-latest
+    name: Accept mixed-case boolean inputs
+    steps:
+      - uses: actions/checkout@v7
+      - name: Record pip arguments
+        run: |
+          mkdir "$RUNNER_TEMP/bin"
+          cat > "$RUNNER_TEMP/bin/pip3" <<'EOF'
+          #!/bin/bash
+          printf '%s\n' "$@" > "$RUNNER_TEMP/pip-args"
+          EOF
+          chmod +x "$RUNNER_TEMP/bin/pip3"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - uses: ./
+        with:
+          setup-python: false
+          optional-deps: 'True'
+          upgrade: 'TRUE'
+      - name: Verify both options were enabled
+        shell: bash
+        run: |
+          printf '%s\n' install --upgrade 'linode-cli[obj]' | diff - "$RUNNER_TEMP/pip-args"
+
   test-no-upgrade:
     runs-on: ubuntu-latest
     name: Test the action with upgrade disabled

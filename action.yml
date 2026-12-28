@@ -46,8 +46,8 @@ runs:
       shell: bash
       env:
         VERSION: ${{ inputs.version }}
-        OPTIONAL_DEPS: ${{ inputs.optional-deps }}
-        UPGRADE: ${{ inputs.upgrade }}
+        OPTIONAL_DEPS: ${{ inputs.optional-deps == 'true' }}
+        UPGRADE: ${{ inputs.upgrade == 'true' }}
       run: |
         requirement="linode-cli"
 
