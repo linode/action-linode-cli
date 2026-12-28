@@ -13,7 +13,7 @@ The boolean inputs `setup-python`, `optional-deps`, and `upgrade` accept `true` 
 | Name            | Required | Default | Description                                                                                                                                                                       |
 |-----------------|----------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `token`         | No       | None    | The [Linode Personal Access Token](https://www.linode.com/docs/products/tools/api/guides/manage-api-tokens/) to authenticate the CLI with. The action rejects tokens containing carriage returns or newlines before setting up Python or installing the CLI. |
-| `version`       | No       | latest  | The version of the Linode CLI to install.                                                                                                                                         |
+| `version`       | No       | latest  | The version of the Linode CLI to install. An empty value is treated as `latest`.                                                                                                  |
 | `setup-python`  | No       | true    | If true, Python will automatically be installed on the runner. If false, users are expected to have a functioning Python installation on their runner before running this action. | 
 | `upgrade`       | No       | true    | If true, Linode CLI and its dependencies will be automatically upgraded. (--upgrade)                                                                                              |
 

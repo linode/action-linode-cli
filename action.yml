@@ -8,7 +8,7 @@ inputs:
   token:
     description: 'The Linode API Personal Access Token to authenticate with. Must not contain carriage returns or newlines.'
   version:
-    description: 'The Linode CLI version to install.'
+    description: 'The Linode CLI version to install. An empty value is treated as latest.'
     default: latest
   optional-deps:
     description: 'Whether optional Linode CLI dependencies should be installed.'
@@ -50,7 +50,7 @@ runs:
     - name: Install the Linode CLI
       shell: bash
       env:
-        VERSION: ${{ inputs.version }}
+        VERSION: ${{ inputs.version || 'latest' }}
         OPTIONAL_DEPS: ${{ inputs.optional-deps == 'true' }}
         UPGRADE: ${{ inputs.upgrade == 'true' }}
       run: |

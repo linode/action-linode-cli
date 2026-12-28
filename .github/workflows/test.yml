@@ -94,6 +94,17 @@ jobs:
         shell: bash
         run: '[[ ! -v INJECTED ]]'
 
+  test-empty-version:
+    runs-on: ubuntu-latest
+    name: Treat an empty version as latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        with:
+          version: ''
+      - name: Verify the CLI is available
+        run: linode-cli --version
+
   test-optional-deps:
     runs-on: ubuntu-latest
     name: Test the action with optional dependencies
