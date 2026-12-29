@@ -38,8 +38,33 @@ jobs:
         with:
           token: "${{ secrets.LINODE_TOKEN }}"
           version: v5.48.4
+      - name: Check that installation variables stay local
+        shell: bash
+        run: |
+          [[ ! -v version_extension ]]
+          [[ ! -v pip_args ]]
       - name: Run an authenticated command
         run: linode-cli linodes ls > /dev/null
+
+  test-version-injection:
+    runs-on: ubuntu-latest
+    name: Keep multiline version input out of the job environment
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Stub pip to accept any version
+        run: |
+          mkdir "$RUNNER_TEMP/bin"
+          ln -s /usr/bin/true "$RUNNER_TEMP/bin/pip3"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - uses: ./
+        with:
+          setup-python: false
+          version: "5.48.4\nINJECTED=1"
+      - name: Check that the version did not set an environment variable
+        shell: bash
+        run: '[[ ! -v INJECTED ]]'
 
   test-optional-deps:
     runs-on: ubuntu-latest
