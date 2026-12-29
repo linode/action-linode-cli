@@ -56,7 +56,7 @@ In order to use a specific version of the Linode CLI, you can use the `version` 
 
 ### Skipping Authentication
 
-In order to skip the authentication during setup, you can exclude the `token` argument:
+Omit `token` to skip authentication during setup. The action still runs `linode-cli --version` to verify the installation.
 
 ```yaml
 - name: Install the Linode CLI

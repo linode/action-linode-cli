@@ -80,6 +80,5 @@ runs:
         echo "LINODE_CLI_TOKEN=${TOKEN}" >> "${GITHUB_ENV}"
 
     - name: Validate the CLI is installed
-      if: ${{ inputs.token != '' }}
       run: linode-cli --version
       shell: bash
