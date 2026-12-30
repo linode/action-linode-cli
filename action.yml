@@ -11,13 +11,13 @@ inputs:
     description: 'The Linode CLI version to install.'
     default: latest
   optional-deps:
-    description: 'Whether optional Linode CLI dependencies should be installed.'
+    description: 'Install the obj extra, which includes boto3 for Object Storage commands.'
     default: false
   setup-python:
     description: 'If true, Python will automatically be installed on the runner.'
     default: true
   upgrade:
-    description: 'If true, Linode CLI and its dependencies will be automatically upgraded. (--upgrade)'
+    description: 'Pass --upgrade to pip when installing the CLI. By default, pip upgrades dependencies only when required.'
     default: true
 runs:
   using: 'composite'

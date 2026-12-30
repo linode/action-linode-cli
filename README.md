@@ -4,7 +4,7 @@ This GitHub Action allows users to quickly install and authenticate the Linode C
 
 See the [official Linode CLI repository](https://github.com/linode/linode-cli) for specific usage instructions.
 
-This GitHub Action is designed to run on Ubuntu-based runners and may not function as intended on other platforms.  
+This GitHub Action is designed to run on Ubuntu-based runners and may not function as intended on other platforms.
 
 ## Arguments
 
@@ -12,18 +12,19 @@ This GitHub Action exposes the following arguments:
 
 | Name            | Required | Default | Description                                                                                                                                                                       |
 |-----------------|----------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `token`         | No       | None    | The [Linode Personal Access Token](https://www.linode.com/docs/products/tools/api/guides/manage-api-tokens/) to authenticate the CLI with. Must not contain carriage returns or newlines. |
+| `token`         | No       | None    | Exports the [Linode Personal Access Token](https://www.linode.com/docs/products/tools/api/guides/manage-api-tokens/) as `LINODE_CLI_TOKEN` to all later steps in the job. Omit for [per-step authentication](#skipping-authentication). Must not contain carriage returns or newlines. |
 | `version`       | No       | latest  | The version of the Linode CLI to install.                                                                                                                                         |
-| `setup-python`  | No       | true    | If true, Python will automatically be installed on the runner. If false, users are expected to have a functioning Python installation on their runner before running this action. | 
-| `upgrade`       | No       | true    | If true, Linode CLI and its dependencies will be automatically upgraded. (--upgrade)                                                                                              |
+| `optional-deps` | No       | false   | Installs the `obj` extra, which includes `boto3` for Object Storage commands.                                                                                                     |
+| `setup-python`  | No       | true    | If true, Python will automatically be installed on the runner. If false, users are expected to have a functioning Python installation on their runner before running this action. |
+| `upgrade`       | No       | true    | Passes `--upgrade` to pip when installing the CLI. By default, pip upgrades dependencies only when their installed versions do not meet the CLI requirements.                     |
 
 ## Getting Started
 
 Before starting, you must create a [Linode Personal Access Token](https://www.linode.com/docs/products/tools/api/guides/manage-api-tokens/) to authenticate the Linode CLI with.
 
-Linode Personal Access Tokens should be stored as [Encrypted Secrets](https://docs.github.com/en/actions/security-guides/encrypted-secrets) to ensure they are secure and sanitized from workflow outputs. 
+Linode Personal Access Tokens should be stored as [Encrypted Secrets](https://docs.github.com/en/actions/security-guides/encrypted-secrets) to ensure they are secure and sanitized from workflow outputs.
 
-In order to install and authenticate the Linode CLI within a GitHub Action workflow, 
+In order to install and authenticate the Linode CLI within a GitHub Action workflow,
 add the following workflow step:
 
 ```yaml
@@ -33,7 +34,7 @@ add the following workflow step:
     token: ${{ secrets.LINODE_TOKEN }}
 ```
 
-The Linode CLI should now be available in your GitHub Actions shell environment:
+With the setup above, you can list your Linodes in a later step.
 
 ```yaml
 - name: List Linodes
@@ -49,7 +50,7 @@ In order to use a specific version of the Linode CLI, you can use the `version` 
   uses: linode/action-linode-cli@v1
   with:
     token: ${{ secrets.LINODE_TOKEN }}
-    version: 5.35.0
+    version: v5.48.4
 ```
 
 **NOTE: Certain older Linode CLI versions may not be compatible with this GitHub action.**
