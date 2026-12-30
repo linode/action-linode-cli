@@ -12,7 +12,7 @@ This GitHub Action exposes the following arguments:
 
 | Name            | Required | Default | Description                                                                                                                                                                       |
 |-----------------|----------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `token`         | No       | None    | The [Linode Personal Access Token](https://www.linode.com/docs/products/tools/api/guides/manage-api-tokens/) to authenticate the CLI with. Must not contain carriage returns or newlines. |
+| `token`         | No       | None    | Exports the [Linode Personal Access Token](https://www.linode.com/docs/products/tools/api/guides/manage-api-tokens/) as `LINODE_CLI_TOKEN` to all later steps in the job. Omit for [per-step authentication](#skipping-authentication). Must not contain carriage returns or newlines. |
 | `version`       | No       | latest  | The version of the Linode CLI to install.                                                                                                                                         |
 | `optional-deps` | No       | false   | Installs the `obj` extra, which includes `boto3` for Object Storage commands.                                                                                                     |
 | `setup-python`  | No       | true    | If true, Python will automatically be installed on the runner. If false, users are expected to have a functioning Python installation on their runner before running this action. |
@@ -34,7 +34,7 @@ add the following workflow step:
     token: ${{ secrets.LINODE_TOKEN }}
 ```
 
-The Linode CLI should now be available in your GitHub Actions shell environment:
+With the setup above, you can list your Linodes in a later step.
 
 ```yaml
 - name: List Linodes
