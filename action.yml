@@ -42,42 +42,29 @@ runs:
       with:
         python-version: '3.x'
 
-    - name: Determine CLI install arguments
-      id: determine_install_args
+    - name: Install the Linode CLI
       shell: bash
-      run: |
-        # Compute extension
-        EXTENSION=""
-
-        if [ "$OPTIONAL_DEPS" == "true" ]
-        then
-          EXTENSION="[obj]"
-        fi
-        
-        if [ "$VERSION" != "latest" ]
-        then
-          EXTENSION="${EXTENSION}==${VERSION}"
-        fi
-        
-        echo "version_extension=${EXTENSION}" >> $GITHUB_ENV
-        
-        # Compute args
-        ARGS=""
-        
-        if [ "$UPGRADE" == "true" ]
-        then
-          ARGS="${ARGS}--upgrade "
-        fi
-        
-        echo "pip_args=${ARGS}" >> $GITHUB_ENV
       env:
         VERSION: ${{ inputs.version }}
         OPTIONAL_DEPS: ${{ inputs.optional-deps }}
         UPGRADE: ${{ inputs.upgrade }}
+      run: |
+        requirement="linode-cli"
 
-    - name: Install the Linode CLI
-      run: pip3 install ${pip_args}"linode-cli${version_extension}"
-      shell: bash
+        if [[ "$OPTIONAL_DEPS" == "true" ]]; then
+          requirement+="[obj]"
+        fi
+
+        if [[ "$VERSION" != "latest" ]]; then
+          requirement+="==${VERSION}"
+        fi
+
+        flags=()
+        if [[ "$UPGRADE" == "true" ]]; then
+          flags+=(--upgrade)
+        fi
+
+        pip3 install "${flags[@]}" "$requirement"
 
     - name: Expose the Linode Token to the runner environment
       if: ${{ inputs.token != '' }}
