@@ -17,7 +17,7 @@ inputs:
     description: 'If true, Python will automatically be installed on the runner.'
     default: true
   upgrade:
-    description: 'If true, Linode CLI and its dependencies will be automatically upgraded. (--upgrade)'
+    description: 'Pass --upgrade to pip when installing the CLI. By default, pip upgrades dependencies only when required.'
     default: true
 runs:
   using: 'composite'

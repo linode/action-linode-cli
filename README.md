@@ -16,7 +16,7 @@ This GitHub Action exposes the following arguments:
 | `version`       | No       | latest  | The version of the Linode CLI to install.                                                                                                                                         |
 | `optional-deps` | No       | false   | Installs the `obj` extra, which includes `boto3` for Object Storage commands.                                                                                                     |
 | `setup-python`  | No       | true    | If true, Python will automatically be installed on the runner. If false, users are expected to have a functioning Python installation on their runner before running this action. |
-| `upgrade`       | No       | true    | If true, Linode CLI and its dependencies will be automatically upgraded. (--upgrade)                                                                                              |
+| `upgrade`       | No       | true    | Passes `--upgrade` to pip when installing the CLI. By default, pip upgrades dependencies only when their installed versions do not meet the CLI requirements.                     |
 
 ## Getting Started
 
