@@ -8,7 +8,7 @@ inputs:
   token:
     description: 'The Linode API Personal Access Token to authenticate with. Must not contain carriage returns or newlines.'
   version:
-    description: 'The Linode CLI version to install.'
+    description: 'The Linode CLI version to install. An empty value is treated as latest.'
     default: latest
   optional-deps:
     description: 'Whether optional Linode CLI dependencies should be installed.'
@@ -22,7 +22,7 @@ inputs:
 runs:
   using: 'composite'
   steps:
-    - name: Mask the input token
+    - name: Mask and validate the input token
       shell: bash
       env:
         TOKEN: ${{ inputs.token }}
@@ -36,48 +36,40 @@ runs:
         MASK_VALUE="${MASK_VALUE//$'\n'/%0A}"
         echo "::add-mask::${MASK_VALUE}"
 
+        if [[ "${TOKEN}" == *$'\n'* || "${TOKEN}" == *$'\r'* ]]; then
+          echo "::error::token must not contain carriage returns or newlines"
+          exit 1
+        fi
+
     - name: Setup Python 3
       uses: actions/setup-python@v7
       if: ${{ inputs.setup-python == 'true' }}
       with:
         python-version: '3.x'
 
-    - name: Determine CLI install arguments
-      id: determine_install_args
-      shell: bash
-      run: |
-        # Compute extension
-        EXTENSION=""
-
-        if [ "$OPTIONAL_DEPS" == "true" ]
-        then
-          EXTENSION="[obj]"
-        fi
-        
-        if [ "$VERSION" != "latest" ]
-        then
-          EXTENSION="${EXTENSION}==${VERSION}"
-        fi
-        
-        echo "version_extension=${EXTENSION}" >> $GITHUB_ENV
-        
-        # Compute args
-        ARGS=""
-        
-        if [ "$UPGRADE" == "true" ]
-        then
-          ARGS="${ARGS}--upgrade "
-        fi
-        
-        echo "pip_args=${ARGS}" >> $GITHUB_ENV
-      env:
-        VERSION: ${{ inputs.version }}
-        OPTIONAL_DEPS: ${{ inputs.optional-deps }}
-        UPGRADE: ${{ inputs.upgrade }}
-
     - name: Install the Linode CLI
-      run: pip3 install ${pip_args}"linode-cli${version_extension}"
       shell: bash
+      env:
+        VERSION: ${{ inputs.version || 'latest' }}
+        OPTIONAL_DEPS: ${{ inputs.optional-deps == 'true' }}
+        UPGRADE: ${{ inputs.upgrade == 'true' }}
+      run: |
+        requirement="linode-cli"
+
+        if [[ "$OPTIONAL_DEPS" == "true" ]]; then
+          requirement+="[obj]"
+        fi
+
+        if [[ "$VERSION" != "latest" ]]; then
+          requirement+="==${VERSION}"
+        fi
+
+        flags=()
+        if [[ "$UPGRADE" == "true" ]]; then
+          flags+=(--upgrade)
+        fi
+
+        pip3 install "${flags[@]}" "$requirement"
 
     - name: Expose the Linode Token to the runner environment
       if: ${{ inputs.token != '' }}
@@ -85,13 +77,8 @@ runs:
       env:
         TOKEN: ${{ inputs.token }}
       run: |
-        if [[ "${TOKEN}" == *$'\n'* || "${TOKEN}" == *$'\r'* ]]; then
-          echo "::error::token must not contain carriage returns or newlines"
-          exit 1
-        fi
         echo "LINODE_CLI_TOKEN=${TOKEN}" >> "${GITHUB_ENV}"
 
     - name: Validate the CLI is installed
-      if: ${{ inputs.token != '' }}
       run: linode-cli --version
       shell: bash

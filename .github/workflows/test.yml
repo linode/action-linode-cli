@@ -1,5 +1,8 @@
 on: [push]
 
+permissions:
+  contents: read
+
 jobs:
   test-token:
     runs-on: ubuntu-latest
@@ -13,6 +16,34 @@ jobs:
           token: "${{ secrets.LINODE_TOKEN }}"
       - name: Run an authenticated command
         run: linode-cli linodes ls > /dev/null
+
+  test-invalid-token:
+    runs-on: ubuntu-latest
+    name: Reject multiline tokens before installation
+    steps:
+      - uses: actions/checkout@v7
+      - name: Record any attempt to install the CLI
+        run: |
+          mkdir "$RUNNER_TEMP/bin"
+          cat > "$RUNNER_TEMP/bin/pip3" <<'EOF'
+          #!/bin/bash
+          touch "$RUNNER_TEMP/pip-called"
+          EOF
+          chmod +x "$RUNNER_TEMP/bin/pip3"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - uses: ./
+        id: install
+        continue-on-error: true
+        with:
+          setup-python: false
+          token: "invalid\nvalue"
+      - name: Verify rejection before pip ran
+        shell: bash
+        env:
+          OUTCOME: ${{ steps.install.outcome }}
+        run: |
+          [[ "$OUTCOME" == "failure" ]]
+          [[ ! -e "$RUNNER_TEMP/pip-called" ]]
 
   test-notoken:
     runs-on: ubuntu-latest
@@ -38,8 +69,43 @@ jobs:
         with:
           token: "${{ secrets.LINODE_TOKEN }}"
           version: v5.48.4
+      - name: Check that installation variables stay local
+        shell: bash
+        run: |
+          [[ ! -v version_extension ]]
+          [[ ! -v pip_args ]]
       - name: Run an authenticated command
         run: linode-cli linodes ls > /dev/null
+
+  test-version-injection:
+    runs-on: ubuntu-latest
+    name: Keep multiline version input out of the job environment
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Stub pip and the CLI for the multiline input check
+        run: |
+          mkdir "$RUNNER_TEMP/bin"
+          ln -s /usr/bin/true "$RUNNER_TEMP/bin/pip3"
+          ln -s /usr/bin/true "$RUNNER_TEMP/bin/linode-cli"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - uses: ./
+        with:
+          setup-python: false
+          version: "5.48.4\nINJECTED=1"
+      - name: Check that the version did not set an environment variable
+        shell: bash
+        run: '[[ ! -v INJECTED ]]'
+
+  test-empty-version:
+    runs-on: ubuntu-latest
+    name: Treat an empty version as latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        with:
+          version: ''
 
   test-optional-deps:
     runs-on: ubuntu-latest
@@ -56,6 +122,33 @@ jobs:
         run: pip freeze | grep -q boto3
       - name: Run an authenticated command
         run: linode-cli linodes ls > /dev/null
+
+  test-boolean-inputs:
+    runs-on: ubuntu-latest
+    name: Accept mixed-case boolean inputs
+    steps:
+      - uses: actions/checkout@v7
+      - name: Record pip and CLI arguments
+        run: |
+          mkdir "$RUNNER_TEMP/bin"
+          cat > "$RUNNER_TEMP/bin/pip3" <<'EOF'
+          #!/bin/bash
+          printf '%s\n' "$@" > "$RUNNER_TEMP/$(basename "$0")-args"
+          EOF
+          chmod +x "$RUNNER_TEMP/bin/pip3"
+          ln -s pip3 "$RUNNER_TEMP/bin/linode-cli"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - uses: ./
+        with:
+          setup-python: false
+          optional-deps: 'True'
+          upgrade: 'TRUE'
+      - name: Verify both options were enabled
+        shell: bash
+        run: |
+          printf '%s\n' install --upgrade 'linode-cli[obj]' | diff - "$RUNNER_TEMP/pip3-args"
+      - name: Verify the action checked the CLI version without a token
+        run: echo '--version' | diff - "$RUNNER_TEMP/linode-cli-args"
 
   test-no-upgrade:
     runs-on: ubuntu-latest
