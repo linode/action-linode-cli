@@ -14,6 +14,7 @@ This GitHub Action exposes the following arguments:
 |-----------------|----------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `token`         | No       | None    | The [Linode Personal Access Token](https://www.linode.com/docs/products/tools/api/guides/manage-api-tokens/) to authenticate the CLI with. Must not contain carriage returns or newlines. |
 | `version`       | No       | latest  | The version of the Linode CLI to install.                                                                                                                                         |
+| `optional-deps` | No       | false   | Installs the `obj` extra, which includes `boto3` for Object Storage commands.                                                                                                     |
 | `setup-python`  | No       | true    | If true, Python will automatically be installed on the runner. If false, users are expected to have a functioning Python installation on their runner before running this action. |
 | `upgrade`       | No       | true    | If true, Linode CLI and its dependencies will be automatically upgraded. (--upgrade)                                                                                              |
 
