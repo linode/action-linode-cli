@@ -50,7 +50,7 @@ In order to use a specific version of the Linode CLI, you can use the `version` 
   uses: linode/action-linode-cli@v1
   with:
     token: ${{ secrets.LINODE_TOKEN }}
-    version: 5.35.0
+    version: v5.48.4
 ```
 
 **NOTE: Certain older Linode CLI versions may not be compatible with this GitHub action.**
