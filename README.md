@@ -4,7 +4,7 @@ This GitHub Action allows users to quickly install and authenticate the Linode C
 
 See the [official Linode CLI repository](https://github.com/linode/linode-cli) for specific usage instructions.
 
-This GitHub Action is designed to run on Ubuntu-based runners and may not function as intended on other platforms.  
+This GitHub Action is designed to run on Ubuntu-based runners and may not function as intended on other platforms.
 
 ## Arguments
 
@@ -14,16 +14,16 @@ This GitHub Action exposes the following arguments:
 |-----------------|----------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `token`         | No       | None    | The [Linode Personal Access Token](https://www.linode.com/docs/products/tools/api/guides/manage-api-tokens/) to authenticate the CLI with. Must not contain carriage returns or newlines. |
 | `version`       | No       | latest  | The version of the Linode CLI to install.                                                                                                                                         |
-| `setup-python`  | No       | true    | If true, Python will automatically be installed on the runner. If false, users are expected to have a functioning Python installation on their runner before running this action. | 
+| `setup-python`  | No       | true    | If true, Python will automatically be installed on the runner. If false, users are expected to have a functioning Python installation on their runner before running this action. |
 | `upgrade`       | No       | true    | If true, Linode CLI and its dependencies will be automatically upgraded. (--upgrade)                                                                                              |
 
 ## Getting Started
 
 Before starting, you must create a [Linode Personal Access Token](https://www.linode.com/docs/products/tools/api/guides/manage-api-tokens/) to authenticate the Linode CLI with.
 
-Linode Personal Access Tokens should be stored as [Encrypted Secrets](https://docs.github.com/en/actions/security-guides/encrypted-secrets) to ensure they are secure and sanitized from workflow outputs. 
+Linode Personal Access Tokens should be stored as [Encrypted Secrets](https://docs.github.com/en/actions/security-guides/encrypted-secrets) to ensure they are secure and sanitized from workflow outputs.
 
-In order to install and authenticate the Linode CLI within a GitHub Action workflow, 
+In order to install and authenticate the Linode CLI within a GitHub Action workflow,
 add the following workflow step:
 
 ```yaml
